@@ -1,0 +1,72 @@
+<!-- HERO -->
+<section class="hero-chaed mb-4" role="img" aria-label="Bienvenido al recetario chaed">
+  <div class="hero-inner container">
+    <h1 class="display-5 hero-title mb-2">recetario chaed</h1>
+    <p class="hero-sub mb-3">Tus recetas organizadas, claras y con buen sabor visual 🍽️</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <%= link_to "Nueva receta",
+                  (respond_to?(:new_recetum_path) ? new_recetum_path : "/receta/new"),
+                  class: "btn btn-light btn-lg text-dark fw-semibold" %>
+      <%= link_to "Ver todas", "/receta", class: "btn btn-outline-light btn-lg" %>
+    </div>
+  </div>
+</section>
+
+<!-- LISTADO -->
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <h2 class="h4 mb-0">Recetas</h2>
+  <%= link_to "<i class='bi bi-plus-lg'></i> Nueva receta".html_safe,
+              (respond_to?(:new_recetum_path) ? new_recetum_path : "/receta/new"),
+              class: "btn btn-primary btn-sm" %>
+</div>
+
+<% recetas = defined?(@recetas) ? @recetas : (defined?(@receta) ? @receta : []) %>
+
+<% if recetas.blank? %>
+  <div class="text-center text-muted py-5">
+    <i class="bi bi-egg-fried display-4 d-block mb-2"></i>
+    <p class="mb-1">Aún no hay recetas.</p>
+    <%= link_to "Crea la primera",
+                (respond_to?(:new_recetum_path) ? new_recetum_path : "/receta/new"),
+                class: "btn btn-sm btn-outline-primary mt-2" %>
+  </div>
+<% else %>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle recetas-table">
+      <thead class="table-light">
+        <tr>
+          <th>Título</th>
+          <th>Categoría</th>
+          <th class="text-center">Tiempo</th>
+          <th class="text-center">Porciones</th>
+          <th>Dificultad</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recetas.each do |rec| %>
+          <tr>
+            <td class="fw-semibold"><%= rec.try(:titulo) || "Sin título" %></td>
+            <td><span class="badge badge-soft"><%= rec.try(:categoria).presence || "N/A" %></span></td>
+            <td class="text-center"><i class="bi bi-clock"></i> <%= rec.try(:tiempo_preparacion) || 0 %> min</td>
+            <td class="text-center"><i class="bi bi-people"></i> <%= rec.try(:porciones) || 1 %></td>
+            <td><%= rec.try(:dificultad).presence || "N/A" %></td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <%= link_to "<i class='bi bi-eye'></i>".html_safe, url_for(rec), class: "btn btn-outline-secondary" %>
+                <%= link_to "<i class='bi bi-pencil'></i>".html_safe, url_for([:edit, rec]), class: "btn btn-outline-primary" %>
+
+                <%= button_to "<i class='bi bi-trash'></i>".html_safe,
+                  url_for(rec),
+                  method: :delete,
+                  form: { class: "d-inline" },
+                  onclick: "return confirm('¿Eliminar esta receta?')",
+                  class: "btn btn-outline-danger" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
